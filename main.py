@@ -95,8 +95,8 @@ def edit():
     movie_id = request.args.get("id")
     movie = db.get_or_404(Movie, movie_id)
     if form.validate_on_submit():
-        movie.rating = float(request.form["rating"])
-        movie.review = str(request.form["review"])
+        movie.rating = float(form.rating.data)
+        movie.review = str(form.review.data)
         db.session.commit()
         return redirect(url_for("home"))
     return render_template("edit.html", movie=movie, form=form)
@@ -119,6 +119,7 @@ def add():
                                     "api_key": API_KEY,
                                     "query": movie_title
                                 })
+        response.raise_for_status()
         data = response.json()['results']
         return render_template('select.html', options=data)
     return render_template("add.html", form=form)
@@ -129,6 +130,7 @@ def find():
         if movie_id:
             url=MOVIE_DETAILS.format(movie_id=movie_id)
             response = requests.get(url=url, params={"api_key": API_KEY})
+            response.raise_for_status()
             data = response.json()
             new_movie = Movie (
                 title = data["title"],
